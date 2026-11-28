@@ -1,7 +1,6 @@
-
 import pytest
 
-from agentic_agent_1.chains.router import question_router_chain
+from agentic_agent_1.chains.question_plan import question_plan_chain
 
 
 test_cases = [
@@ -18,21 +17,32 @@ test_cases = [
         ["retrieve"],
     ),
     (
-        "What are the health benefits of eggs and how much protein do they contain?",
-        ["retrieve", "nutrition_api"],
-    ),
-    (
         "How many calories are in 100g of chicken breast?",
         ["nutrition_api"],
     ),
+
     (
-        "Who is Naruto?",
-        ["out_of_scope"],
+        "What are the health benefits of eggs and how much protein do they contain?",
+        ["retrieve", "nutrition_api"],
     ),
     (
         "Is chicken breast healthy and how much protein does it contain?",
         ["retrieve", "nutrition_api"],
     ),
+    (
+        "How much protein is in two eggs and what are carbohydrates?",
+        ["nutrition_api", "retrieve"],
+    ),
+
+    (
+        "Who is Naruto?",
+        ["out_of_scope"],
+    ),
+    (
+        "Explain machine learning.",
+        ["out_of_scope"],
+    ),
+
     (
         "How much protein is in two eggs and what is React?",
         ["nutrition_api"],
@@ -49,15 +59,15 @@ test_cases = [
 
 
 @pytest.mark.parametrize(
-    "question, expected",
+    "question, expected_routes",
     test_cases,
 )
-def test_router_routes(question, expected):
-    result = question_router_chain.invoke({
+def test_question_plan_routes(question, expected_routes):
+    result = question_plan_chain.invoke({
         "question": question
     })
 
-    actual = set(result.routes)
-    expected = set(expected)
+    actual_routes = [task.route for task in result.tasks]
 
-    assert actual == expected
+    assert actual_routes == expected_routes
+    assert len(result.tasks) == len(expected_routes)

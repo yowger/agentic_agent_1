@@ -1,7 +1,7 @@
 from typing import TypedDict, NotRequired
 from langchain_core.documents import Document
 
-from agentic_agent_1.graph.schemas.router import Routes
+from agentic_agent_1.graph.schemas.question_plan import Routes
 from agentic_agent_1.graph.schemas.metadata_filter import MetadataFilter
 
 

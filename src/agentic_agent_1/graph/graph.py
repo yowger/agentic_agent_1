@@ -3,7 +3,7 @@ from langgraph.graph import END, START, StateGraph
 from agentic_agent_1.graph.consts import AGGREGATE, ROUTE_DECISION, RETRIEVE, NUTRITION_API, GENERATE, GRADE_DOCUMENTS, WEB_SEARCH, OUT_OF_SCOPE
 from agentic_agent_1.graph.state import AgentState
 from agentic_agent_1.graph.context import GraphContext
-from agentic_agent_1.graph.nodes.route_query import route_query_node
+from agentic_agent_1.graph.nodes.question_plan import route_query_node
 from agentic_agent_1.graph.nodes.route_dispatch import route_dispatch_node
 from agentic_agent_1.graph.nodes.retrieve import retrieve_node
 from agentic_agent_1.graph.nodes.nutrition_api import nutrition_api_node
