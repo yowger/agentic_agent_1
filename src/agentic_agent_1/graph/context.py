@@ -4,4 +4,4 @@ from langchain_core.vectorstores import VectorStore
 
 
 class GraphContext(TypedDict):
-    vectorStore: VectorStore
+    vectorstore: VectorStore

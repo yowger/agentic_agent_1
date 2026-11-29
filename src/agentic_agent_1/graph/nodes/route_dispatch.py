@@ -1,18 +1,59 @@
 from langgraph.types import Send
 
+from agentic_agent_1.graph.consts import (
+    RETRIEVE,
+    NUTRITION_API,
+    OUT_OF_SCOPE,
+)
 from agentic_agent_1.graph.state import AgentState
 
 
 def route_dispatch_node(state: AgentState) -> list[Send]:
-    """Dispatch agent state to each selected route"""
+    """Dispatch individual tasks to their corresponding workers."""
 
-    print("--- DISPATCH NODE ---")
+    print("--- DISPATCH TASKS ---")
 
-    routes = state["routes"]
+    tasks = state["tasks"]
 
-    route_decision = [
-        Send(route, state)
-        for route in routes
+    relevant_tasks = [
+        task for task in tasks
+        if task.route in ("retrieve", "nutrition_api")
     ]
 
-    return route_decision
+    if not relevant_tasks:
+        return [
+            Send(
+                OUT_OF_SCOPE,
+                {"question": state["question"]},
+            )
+        ]
+
+    sends: list[Send] = []
+
+    for task in relevant_tasks:
+        if task.route == "retrieve":
+            sends.append(
+                Send(
+                    RETRIEVE,
+                    {
+                        "question": state["question"],
+                        "task_question": task.question,
+                        "metadata_filter": task.metadata_filter.model_dump(
+                            exclude_none=True
+                        ),
+                    },
+                )
+            )
+
+        elif task.route == "nutrition_api":
+            sends.append(
+                Send(
+                    NUTRITION_API,
+                    {
+                        "question": state["question"],
+                        "task_question": task.question,
+                    },
+                )
+            )
+
+    return sends

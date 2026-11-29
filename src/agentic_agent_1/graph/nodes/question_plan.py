@@ -1,20 +1,21 @@
-from agentic_agent_1.graph.schemas.question_plan import RouteQuery
 from agentic_agent_1.graph.state import AgentState
 
-from agentic_agent_1.chains.question_plan import question_router_chain
+from agentic_agent_1.chains.question_plan import question_plan_chain
 
 
-def route_query_node(state: AgentState) -> AgentState:
+def question_plan_node(state: AgentState) -> AgentState:
     print("--- ROUTE QUERY NODE ---")
 
     question = state["question"]
 
-    result: RouteQuery = question_router_chain.invoke(
+    result = question_plan_chain.invoke(
         {"question": question})
 
-    print("Selected routes:", result)
+    for task in result.tasks:
+        print(f"Question: {task.question}")
+        print(f"Route: {task.route}")
+        print(f"Metadata: {task.metadata_filter}")
 
     return {
-        "routes": result.routes,
-        "metadata_filter": result.metadata_filter
+        "tasks": result.tasks
     }

@@ -136,10 +136,3 @@ question_plan_prompt = ChatPromptTemplate.from_messages(
 structured_llm_planner = question_plan_llm.with_structured_output(QuestionPlan)
 
 question_plan_chain = question_plan_prompt | structured_llm_planner
-
-result = question_plan_chain.invoke({
-    # "question": "What are carbohydrates?"
-    "question": "What are the health benefits of eggs and how much protein do they contain?"
-})
-
-print(result)

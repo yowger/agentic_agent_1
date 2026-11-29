@@ -1,8 +1,16 @@
-from typing import TypedDict, NotRequired
+from operator import add
+from typing import Annotated, TypedDict, NotRequired
 from langchain_core.documents import Document
 
-from agentic_agent_1.graph.schemas.question_plan import Routes
-from agentic_agent_1.graph.schemas.metadata_filter import MetadataFilter
+
+from agentic_agent_1.graph.schemas.question_plan import QuestionTask
+
+
+class TaskResult(TypedDict):
+    question: str
+    route: str
+    documents: NotRequired[list[Document]]
+    nutrition_data: NotRequired[dict]
 
 
 class Aggregated_context(TypedDict):
@@ -12,13 +20,18 @@ class Aggregated_context(TypedDict):
 
 class AgentState(TypedDict):
     question: str
-    documents: list[Document]
-    web_documents: NotRequired[list[Document]]
-    nutrition_data: NotRequired[dict]
-    generation: NotRequired[str]
-    web_search: NotRequired[bool]
-    retry_count: NotRequired[int]
-    routes: NotRequired[Routes]
-    metadata_filter: MetadataFilter
-    grade: NotRequired[str]
+    tasks: NotRequired[list[QuestionTask]]
+    task_question: NotRequired[str]
+    metadata_filter: NotRequired[dict]
+    task_results: Annotated[list[TaskResult], add]
     aggregated_context: NotRequired[Aggregated_context]
+    generation: NotRequired[str]
+
+    # documents: list[Document]
+    # web_documents: NotRequired[list[Document]]
+    # nutrition_data: NotRequired[dict]
+    # generation: NotRequired[str]
+    # web_search: NotRequired[bool]
+    # retry_count: NotRequired[int]
+    # grade: NotRequired[str]
+    # aggregated_context: NotRequired[Aggregated_context]

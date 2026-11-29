@@ -18,11 +18,12 @@ async def main():
             # "question": "What is a pikachu?",
             # "question": "What is a pikachu?",
             # "question": "What is trans fat?",
-            "question": "What is trans fat? check for 2026 books if any",
+            # "question": "What is trans fat? check for 2026 books if any",
             # "question": "What is trans fat?",
+            "question": "What is fat? what is sodium?"
         },
         context={
-            "vectorStore": vectorstore
+            "vectorstore": vectorstore
         }
     )
 

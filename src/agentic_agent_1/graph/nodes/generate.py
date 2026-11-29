@@ -6,56 +6,61 @@ def generate_node(state: AgentState) -> AgentState:
     print("--- GENERATE NODE ---")
 
     question = state["question"]
+
     context = state.get("aggregated_context", {})
+    task_results = context.get("task_results", [])
 
-    documents = context.get("documents", [])
-    web_documents = context.get("web_documents", [])
-    nutrition_data = context.get("nutrition_data")
+    formatted_context = ""
 
-    document_context = ""
+    for i, result in enumerate(task_results, start=1):
+        task_question = result["question"]
+        route = result["route"]
 
-    for i, doc in enumerate(documents, start=1):
-        metadata = doc.metadata
-
-        title = metadata.get("title", "Unknown title")
-        organization = metadata.get("organization", "Unknown organization")
-        page = metadata.get("page_label", "Unknown page")
-
-        document_context += (
-            f"\n[Document {i}]\n"
-            f"Title: {title}\n"
-            f"Organization: {organization}\n"
-            f"Page: {page}\n"
-            f"Content: {doc.page_content}\n"
+        formatted_context += (
+            f"\n\n[Task {i}]\n"
+            f"Question: {task_question}\n"
+            f"Source: {route}\n"
         )
 
-    web_context = ""
+        documents = result.get("documents", [])
 
-    for i, doc in enumerate(web_documents, start=1):
-        metadata = doc.metadata
+        for j, doc in enumerate(documents, start=1):
+            metadata = doc.metadata
 
-        title = metadata.get("title", "Unknown title")
-        source = metadata.get("source", "Unknown URL")
+            formatted_context += (
+                f"\n[Document {j}]\n"
+                f"Title: {metadata.get('title', 'Unknown title')}\n"
+                f"Organization: {metadata.get('organization', 'Unknown organization')}\n"
+                f"Page: {metadata.get('page_label', 'Unknown page')}\n"
+                f"Content: {doc.page_content}\n"
+            )
 
-        web_context += (
-            f"\n[Web Source {i}]\n"
-            f"Title: {title}\n"
-            f"URL: {source}\n"
-            f"Content: {doc.page_content}\n"
-        )
+        nutrition_data = result.get("nutrition_data")
 
-    nutrition_context = ""
+        if nutrition_data is not None:
+            formatted_context += (
+                f"\nNutrition API Data:\n{nutrition_data}\n"
+            )
 
-    if nutrition_data:
-        nutrition_context = (
-            f"\nNutrition API Data:\n{nutrition_data}\n"
-        )
+        web_documents = result.get("web_documents", [])
 
-    formatted_context = (
-        f"Retrieved Documents:\n{document_context}\n"
-        f"Web Search Results:\n{web_context}\n"
-        f"{nutrition_context}"
-    )
+        for j, doc in enumerate(web_documents, start=1):
+            metadata = doc.metadata
+
+            formatted_context += (
+                f"\n[Web Source {j}]\n"
+                f"Title: {metadata.get('title', 'Unknown title')}\n"
+                f"URL: {metadata.get('source', 'Unknown URL')}\n"
+                f"Content: {doc.page_content}\n"
+            )
+
+    if not task_results:
+        return {
+            "generation": (
+                "I couldn't find enough information to answer "
+                "your question reliably."
+            )
+        }
 
     response = generation_chain.invoke({
         "question": question,
