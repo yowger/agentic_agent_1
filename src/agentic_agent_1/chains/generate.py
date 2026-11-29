@@ -16,13 +16,16 @@ Instructions:
 5. Use only the supplied context for factual claims.
 6. If information is insufficient, clearly state that.
 7. Do not answer unrelated questions outside the food and nutrition domain.
-
+8. Cite local documents using their title and page number when available.
+9. Cite web sources using their provided URLs.
+10. Distinguish between local documents and external web sources.
 Original user question:
 {question}
 
 Retrieved context:
 {context}
 """
+
 
 generate_prompt = ChatPromptTemplate.from_messages([
     (
