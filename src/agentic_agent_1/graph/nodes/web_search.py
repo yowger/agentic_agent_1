@@ -1,40 +1,52 @@
 from ddgs import DDGS
+from ddgs.exceptions import DDGSException
 from langchain_core.documents import Document
 
 from agentic_agent_1.graph.state import AgentState
 
 
-def web_search_node(state: AgentState) -> AgentState:
-    question = state["question"]
+def web_search_node(state: AgentState) -> dict:
+    print("--- WEB SEARCH NODE ---")
+
+    question = state["task_question"]
     documents = []
 
-    results = DDGS().text(
-        question,
-        max_results=5
-    ) or []
-
     try:
+        results = DDGS().text(
+            query=question,
+            max_results=5,
+        ) or []
+
+        print(f"Retrieved {len(results)} web results")
+
         for result in results:
             body = result.get("body", "").strip()
 
-            if not body.strip():
+            if not body:
                 continue
 
-            document = Document(
-                page_content=result.get("body", ""),
-                metadata={
-                    "source": result.get("href", ""),
-                    "title": result.get("title", ""),
-                    "source_type": "web",
-                }
+            documents.append(
+                Document(
+                    page_content=body,
+                    metadata={
+                        "source": result.get("href", ""),
+                        "title": result.get("title", ""),
+                        "source_type": "web",
+                    },
+                )
             )
 
-            documents.append(document)
-    except Exception as error:
+    except DDGSException as error:
         print(f"--- WEB SEARCH FAILED: {error} ---")
 
-    print(results)
+    print(f"--- WEB DOCUMENTS: {len(documents)} ---")
 
     return {
-        "web_documents": documents
+        "task_results": [
+            {
+                "question": question,
+                "route": "web_search",
+                "web_documents": documents,
+            }
+        ]
     }

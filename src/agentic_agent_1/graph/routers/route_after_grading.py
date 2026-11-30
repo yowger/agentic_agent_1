@@ -1,15 +1,30 @@
-from agentic_agent_1.graph.state import AgentState
+from langgraph.types import Send
+
 from agentic_agent_1.graph.consts import AGGREGATE, WEB_SEARCH
+from agentic_agent_1.graph.state import AgentState
 
 
 def route_after_grading(state: AgentState):
-    print("--- ROUTER AFTER GRADING ---")
+    print("--- ROUTE AFTER GRADING ---")
 
-    web_search = state["web_search"]
+    graded_tasks = state.get("graded_tasks", [])
 
-    if web_search:
-        print("--- NO RELEVANT DOCUMENTS FOUND. WEB SEARCHING ---")
+    tasks_without_relevant_docs = [
+        task
+        for task in graded_tasks
+        if not task["has_relevant_documents"]
+    ]
 
-        return WEB_SEARCH
+    if not tasks_without_relevant_docs:
+        return AGGREGATE
 
-    return AGGREGATE
+    return [
+        Send(
+            WEB_SEARCH,
+            {
+                "question": state["question"],
+                "task_question": task["question"],
+            },
+        )
+        for task in tasks_without_relevant_docs
+    ]

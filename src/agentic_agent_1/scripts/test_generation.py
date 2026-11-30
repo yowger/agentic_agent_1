@@ -19,25 +19,25 @@ async def main():
             # "question": "What is a pikachu?",
             # "question": "What is trans fat?",
             # "question": "What is trans fat? check for 2026 books if any",
-            # "question": "What is trans fat?",
-            "question": "What is fat? what is sodium?"
+            "question": "What is trans fat?",
+            # "question": "What is fat? what is sodium?"
         },
         context={
             "vectorstore": vectorstore
         }
     )
 
-    print("\n[bold green]--- AGGREGATED CONTEXT ---[/bold green]")
+    # print("\n[bold green]--- AGGREGATED CONTEXT ---[/bold green]")
 
-    print(Pretty(result, expand_all=True))
+    # print(Pretty(result, expand_all=True))
 
-    print(
-        Panel(
-            Pretty(result.get("aggregated_context", {}), expand_all=True),
-            title="Context",
-            border_style="cyan"
-        )
-    )
+    # print(
+    #     Panel(
+    #         Pretty(result.get("aggregated_context", {}), expand_all=True),
+    #         title="Context",
+    #         border_style="cyan"
+    #     )
+    # )
 
     print("\n[bold green]--- ANSWER ---[/bold green]")
 

@@ -1,53 +1,81 @@
 from agentic_agent_1.graph.state import AgentState
-
 from agentic_agent_1.chains.retrieval_grader import retrieval_grader
 
 
-async def grade_documents_node(state: AgentState) -> AgentState:
-    question = state["question"]
-    documents = state["documents"]
+async def grade_documents_node(state: AgentState) -> dict:
+    print("--- GRADE DOCUMENTS NODE ---")
 
-    if not documents:
-        return {
-            "documents": [],
-            "web_search": True
-        }
+    retrieved_tasks = state.get("retrieved_tasks", [])
 
-    grading_inputs = [
-        {
-            "question": question,
-            "document": document.page_content
-        }
-        for document in documents
-    ]
+    grading_inputs = []
+    document_mapping = []
+
+    for task_index, task in enumerate(retrieved_tasks):
+        question = task["question"]
+
+        for document in task["documents"]:
+            grading_inputs.append({
+                "question": question,
+                "document": document.page_content,
+            })
+
+            document_mapping.append(task_index)
 
     scores = await retrieval_grader.abatch(
         grading_inputs,
-        config={
-            "max_concurrency": 5
-        },
+        config={"max_concurrency": 5},
     )
 
-    relevant_documents = []
+    if not grading_inputs:
+        return {
+            "task_results": [],
+            "graded_tasks": [
+                {
+                    "question": task["question"],
+                    "has_relevant_documents": False,
+                }
+                for task in retrieved_tasks
+            ],
+        }
 
-    for document, score in zip(documents, scores):
-        grade = score.binary_score
+    relevant_documents = [
+        [] for _ in retrieved_tasks
+    ]
 
-        print(f"Document: {document.metadata.get('source_id')}")
-        print(f"Grade: {grade}")
-        print(f"Document: {document.page_content}")
+    for document, task_index, score in zip(
+        [
+            document
+            for task in retrieved_tasks
+            for document in task["documents"]
+        ],
+        document_mapping,
+        scores,
+    ):
+        if score.binary_score.lower() == "yes":
+            relevant_documents[task_index].append(document)
 
-        if grade.lower() == "yes":
-            relevant_documents.append(document)
+    task_results = []
+    graded_tasks = []
 
-    # relevant_documents = [
-    #     doc for doc, score in zip(documents, scores)
-    #     if score.binary_score.lower() == "yes"
-    # ]
+    for task, documents in zip(retrieved_tasks, relevant_documents):
+        has_relevant_documents = bool(documents)
 
-    web_search = not bool(relevant_documents)
+        print(f"Question: {task['question']}")
+        print(f"Relevant documents: {len(documents)}")
+
+        graded_tasks.append({
+            "question": task["question"],
+            "has_relevant_documents": has_relevant_documents,
+        })
+
+        if has_relevant_documents:
+            task_results.append({
+                "question": task["question"],
+                "route": "retrieve",
+                "documents": documents,
+            })
 
     return {
-        "documents": relevant_documents,
-        "web_search": web_search
+        "task_results": task_results,
+        "graded_tasks": graded_tasks,
     }

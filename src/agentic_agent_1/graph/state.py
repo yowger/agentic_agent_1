@@ -10,28 +10,23 @@ class TaskResult(TypedDict):
     question: str
     route: str
     documents: NotRequired[list[Document]]
+    web_documents: NotRequired[list[Document]]
     nutrition_data: NotRequired[dict]
 
 
-class Aggregated_context(TypedDict):
+class AggregatedContext(TypedDict):
+    task_results: list[TaskResult]
+
+
+class RetrievedTask(TypedDict):
+    question: str
     documents: list[Document]
-    nutrition_data: NotRequired[dict]
 
 
 class AgentState(TypedDict):
     question: str
     tasks: NotRequired[list[QuestionTask]]
-    task_question: NotRequired[str]
-    metadata_filter: NotRequired[dict]
+    retrieved_tasks: Annotated[list[RetrievedTask], add]
     task_results: Annotated[list[TaskResult], add]
-    aggregated_context: NotRequired[Aggregated_context]
+    aggregated_context: NotRequired[AggregatedContext]
     generation: NotRequired[str]
-
-    # documents: list[Document]
-    # web_documents: NotRequired[list[Document]]
-    # nutrition_data: NotRequired[dict]
-    # generation: NotRequired[str]
-    # web_search: NotRequired[bool]
-    # retry_count: NotRequired[int]
-    # grade: NotRequired[str]
-    # aggregated_context: NotRequired[Aggregated_context]
