@@ -55,6 +55,7 @@ def route_dispatch_node(state: AgentState) -> list[Send]:
                     {
                         "question": state["question"],
                         "task_question": task.question,
+                        "food_query": task.food_query,
                     },
                 )
             )

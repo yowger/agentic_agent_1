@@ -1,6 +1,7 @@
 from pydantic import BaseModel, Field
 
 from agentic_agent_1.graph.schemas.metadata_filter import MetadataFilter
+from agentic_agent_1.graph.schemas.nutrition_query import NutritionQuery
 from agentic_agent_1.graph.schemas.route import Route
 
 
@@ -15,6 +16,13 @@ class QuestionTask(BaseModel):
         description=(
             "The single appropriate data source for answering this question."
         )
+    )
+    nutrition_query: NutritionQuery | None = Field(
+        default=None,
+        description=(
+            "Structured nutrition API parameters. Only populate "
+            "for nutrition_api tasks."
+        ),
     )
     metadata_filter: MetadataFilter = Field(
         default_factory=MetadataFilter,

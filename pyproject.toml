@@ -11,6 +11,7 @@ dependencies = [
     "black>=26.10.1",
     "ddgs>=9.16.1",
     "fonttools>=4.68.0",
+    "httpx>=0.28.1",
     "langchain>=1.5.0",
     "langchain-chroma>=1.1.0",
     "langchain-community>=0.4.2",
