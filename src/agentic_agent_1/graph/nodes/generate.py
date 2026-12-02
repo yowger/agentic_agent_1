@@ -7,31 +7,38 @@ def generate_node(state: AgentState) -> dict:
     print("--- GENERATE NODE ---")
 
     question = state["question"]
+    tasks = state.get("tasks", [])
 
     context = state.get("aggregated_context", {})
     task_results = context.get("task_results", [])
 
     print(f"Number of task results: {len(task_results)}")
 
-    formatted_context = ""
+    unsupported_tasks = [
+        task for task in tasks
+        if task.route == "unsupported"
+    ]
+
+    unsupported_requests = [
+        task.unsupported_reason
+        or f"The requested capability for '{task.question}' is not currently supported."
+        for task in unsupported_tasks
+    ]
+
+    context_parts = []
 
     for i, result in enumerate(task_results, start=1):
-        task_question = result["question"]
-        route = result["route"]
-
-        formatted_context += (
-            f"\n\n{'=' * 40}\n"
+        context_parts.append(
+            f"\n{'=' * 40}\n"
             f"[Task {i}]\n"
-            f"Question: {task_question}\n"
-            f"Source: {route}\n"
+            f"Question: {result['question']}\n"
+            f"Source: {result['route']}\n"
         )
 
-        documents = result.get("documents", [])
-
-        for j, doc in enumerate(documents, start=1):
+        for j, doc in enumerate(result.get("documents", []), start=1):
             metadata = doc.metadata
 
-            formatted_context += (
+            context_parts.append(
                 f"\n[Knowledge Base Document {j}]\n"
                 f"Title: {metadata.get('title', 'Unknown title')}\n"
                 f"Organization: {metadata.get('organization', 'Unknown organization')}\n"
@@ -41,35 +48,31 @@ def generate_node(state: AgentState) -> dict:
 
         nutrition_data = result.get("nutrition_data")
 
-        if nutrition_data is not None:
-            formatted_context += (
-                f"\n[Nutrition API Data]\n"
-                f"{nutrition_data}\n"
+        if nutrition_data:
+            context_parts.append(
+                f"\n[Nutrition API Data]\n{nutrition_data}\n"
             )
 
-        web_documents = result.get("web_documents", [])
-
-        for j, doc in enumerate(web_documents, start=1):
+        for j, doc in enumerate(result.get("web_documents", []), start=1):
             metadata = doc.metadata
 
-            formatted_context += (
+            context_parts.append(
                 f"\n[Web Search Result {j}]\n"
                 f"Title: {metadata.get('title', 'Unknown title')}\n"
                 f"URL: {metadata.get('source', 'Unknown URL')}\n"
                 f"Content: {doc.page_content}\n"
             )
 
+    formatted_context = "".join(context_parts)
+
     has_context = any(
         result.get("documents")
         or result.get("web_documents")
-        or result.get("nutrition_data") is not None
+        or result.get("nutrition_data")
         for result in task_results
     )
 
-    print(f"Has context: {has_context}")
-    print(f"Formatted context length: {len(formatted_context)}")
-
-    if not has_context:
+    if not has_context and not unsupported_requests:
         return {
             "generation": (
                 "I couldn't find enough reliable information "
@@ -80,8 +83,7 @@ def generate_node(state: AgentState) -> dict:
     response = generation_chain.invoke({
         "question": question,
         "context": formatted_context,
+        "unsupported_requests": unsupported_requests,
     })
 
-    return {
-        "generation": response.content
-    }
+    return {"generation": response.content}

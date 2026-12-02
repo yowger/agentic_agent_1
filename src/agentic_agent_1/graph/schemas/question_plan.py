@@ -24,12 +24,20 @@ class QuestionTask(BaseModel):
             "or when the route is not retrieve."
         )
     )
+    unsupported_reason: str | None = Field(
+        default=None,
+        description=(
+            "A short, user-facing explanation of why the requested "
+            "capability is unavailable. Only populate this for "
+            "unsupported tasks. Otherwise return null."
+        )
+    )
 
 
 class QuestionPlan(BaseModel):
     tasks: list[QuestionTask] = Field(
         min_length=1,
-           description=(
+        description=(
             "Independent nutrition-related tasks extracted from the user's "
             "message, each with its own route and metadata filters."
         )

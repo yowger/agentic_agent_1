@@ -24,7 +24,10 @@ def route_dispatch_node(state: AgentState) -> list[Send]:
         return [
             Send(
                 OUT_OF_SCOPE,
-                {"question": state["question"]},
+                {"question": state["question"],
+                 "tasks": tasks,
+                 },
+
             )
         ]
 
