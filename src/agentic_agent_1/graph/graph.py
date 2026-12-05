@@ -1,4 +1,5 @@
 from langgraph.graph import END, START, StateGraph
+from langgraph.graph.state import CompiledStateGraph
 
 from agentic_agent_1.graph.consts import AGGREGATE, QUESTION_PLAN, RETRIEVE, NUTRITION_API, GENERATE, GRADE_DOCUMENTS, WEB_SEARCH, OUT_OF_SCOPE
 from agentic_agent_1.graph.state import AgentState
