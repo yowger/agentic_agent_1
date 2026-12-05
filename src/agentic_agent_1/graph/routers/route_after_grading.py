@@ -16,13 +16,16 @@ def route_after_grading(state: AgentState):
     ]
 
     if not tasks_without_relevant_docs:
+        print("--- ROUTING TO AGGREGATE ---")
         return AGGREGATE
+
+    print("--- ROUTING TO WEB SEARCH ---")
 
     return [
         Send(
             WEB_SEARCH,
             {
-                "question": state["question"],
+                "question": task["question"],
                 "task_question": task["question"],
             },
         )

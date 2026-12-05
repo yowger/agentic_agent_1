@@ -23,10 +23,16 @@ class RetrievedTask(TypedDict):
     documents: list[Document]
 
 
+class GradedTask(TypedDict):
+    question: str
+    has_relevant_documents: bool
+
+
 class AgentState(TypedDict):
     question: str
     tasks: NotRequired[list[QuestionTask]]
     retrieved_tasks: Annotated[list[RetrievedTask], add]
     task_results: Annotated[list[TaskResult], add]
+    graded_tasks: Annotated[list[GradedTask], add]
     aggregated_context: NotRequired[AggregatedContext]
     generation: NotRequired[str]

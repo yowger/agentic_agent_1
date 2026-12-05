@@ -11,20 +11,12 @@ async def grade_documents_node(state: AgentState) -> dict:
     document_mapping = []
 
     for task_index, task in enumerate(retrieved_tasks):
-        question = task["question"]
-
         for document in task["documents"]:
             grading_inputs.append({
-                "question": question,
+                "question": task["question"],
                 "document": document.page_content,
             })
-
             document_mapping.append(task_index)
-
-    scores = await retrieval_grader.abatch(
-        grading_inputs,
-        config={"max_concurrency": 5},
-    )
 
     if not grading_inputs:
         return {
@@ -38,16 +30,21 @@ async def grade_documents_node(state: AgentState) -> dict:
             ],
         }
 
-    relevant_documents = [
-        [] for _ in retrieved_tasks
+    scores = await retrieval_grader.abatch(
+        grading_inputs,
+        config={"max_concurrency": 5},
+    )
+
+    relevant_documents = [[] for _ in retrieved_tasks]
+
+    documents = [
+        document
+        for task in retrieved_tasks
+        for document in task["documents"]
     ]
 
     for document, task_index, score in zip(
-        [
-            document
-            for task in retrieved_tasks
-            for document in task["documents"]
-        ],
+        documents,
         document_mapping,
         scores,
     ):

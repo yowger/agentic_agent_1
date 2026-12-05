@@ -48,16 +48,26 @@ def route_dispatch_node(state: AgentState) -> list[Send]:
                 )
             )
 
+        
         elif task.route == "nutrition_api":
+            if not task.nutrition_query:
+                raise ValueError(
+                    f"Missing nutrition_query for task: {task.question}"
+                )
+
             sends.append(
                 Send(
                     NUTRITION_API,
                     {
                         "question": state["question"],
                         "task_question": task.question,
-                        "food_query": task.food_query,
+                        "food_query": task.nutrition_query.food_query,
+                        "nutrients": task.nutrition_query.nutrients,
+                        "quantity": task.nutrition_query.quantity,
+                        "unit": task.nutrition_query.unit,
                     },
                 )
             )
+
 
     return sends

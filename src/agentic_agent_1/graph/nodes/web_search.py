@@ -7,6 +7,8 @@ from agentic_agent_1.graph.state import AgentState
 
 def web_search_node(state: AgentState) -> dict:
     print("--- WEB SEARCH NODE ---")
+    print("State keys:", state.keys())
+    print("Task question:", state.get("task_question"))
 
     question = state["task_question"]
     documents = []

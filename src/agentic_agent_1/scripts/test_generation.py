@@ -57,7 +57,10 @@ async def main():
 
     async for chunk in app.astream(
         {
-            "question": "How much protein is in two eggs and what is React?"
+            # "question": "How much protein is in two eggs and what is React?"
+            # "question": "How much protein is in two eggs"
+            # "question": "How much protein is in oats?"
+            "question": "How many protien are in 30grams of oats? and why is protien important?"
         },
         context={
             "vectorstore": vectorstore
