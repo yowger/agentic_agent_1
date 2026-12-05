@@ -1,3 +1,4 @@
+
 from agentic_agent_1.graph.state import AgentState
 from agentic_agent_1.services.usda.client import USDAClient
 
@@ -9,8 +10,12 @@ async def nutrition_api_node(state: AgentState) -> dict:
 
     question = state["task_question"]
     food_query = state["food_query"]
+    nutrients = state["nutrients"]
 
-    nutrition_data = await usda_client.get_food_protein(food_query)
+    nutrition_data = await usda_client.get_food_nutrients(
+        query=food_query,
+        nutrients=nutrients,
+    )
 
     return {
         "task_results": [
