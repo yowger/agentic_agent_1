@@ -322,12 +322,12 @@ User:
 "How much protein is in two large eggs?"
 
 nutrition_query:
-{
+{{
     "food_query": "egg, whole",
     "nutrients": ["protein"],
     "quantity": 2,
     "unit": "large egg"
-}
+}}
 
 Example 2:
 
@@ -335,12 +335,12 @@ User:
 "How many calories are in 100g of cooked chicken breast?"
 
 nutrition_query:
-{
+{{
     "food_query": "chicken breast, cooked",
     "nutrients": ["calories"],
     "quantity": 100,
     "unit": "g"
-}
+}}
 
 Example 3:
 
@@ -348,12 +348,12 @@ User:
 "How much sodium is in a cup of milk?"
 
 nutrition_query:
-{
+{{
     "food_query": "milk",
     "nutrients": ["sodium"],
     "quantity": 1,
     "unit": "cup"
-}
+}}
 
 Example 4:
 
@@ -361,12 +361,12 @@ User:
 "How much protein is in chicken breast?"
 
 nutrition_query:
-{
+{{
     "food_query": "chicken breast",
     "nutrients": ["protein"],
     "quantity": null,
     "unit": null
-}
+}}
 
 Example 5:
 
@@ -374,12 +374,12 @@ User:
 "How many calories are in an apple?"
 
 nutrition_query:
-{
+{{
     "food_query": "apple",
     "nutrients": ["calories"],
     "quantity": null,
     "unit": null
-}
+}}
 
 Example 6:
 
@@ -388,12 +388,12 @@ User:
 three boiled eggs?"
 
 nutrition_query:
-{
+{{
     "food_query": "egg, whole, boiled",
     "nutrients": ["protein", "total fat", "carbohydrates"],
     "quantity": 3,
     "unit": "egg"
-}
+}}
 
 IMPORTANT:
 
@@ -443,10 +443,10 @@ Tasks:
    route: retrieve
 
    metadata_filter:
-   {
+   {{
        "organization": "WHO",
        "publication_year": 2023
-   }
+   }}
 
    nutrition_query: null
 
@@ -455,15 +455,15 @@ Tasks:
 
    route: nutrition_api
 
-   metadata_filter: {}
+   metadata_filter: {{}}
 
    nutrition_query:
-   {
+   {{
        "food_query": "egg, whole",
        "nutrients": ["protein"],
        "quantity": 2,
        "unit": "egg"
-   }
+   }}
 
 ==================================================
 6. UNSUPPORTED REQUEST EXPLANATIONS

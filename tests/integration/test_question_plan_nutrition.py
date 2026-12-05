@@ -45,9 +45,13 @@ test_cases = [
     test_cases,
 )
 def test_nutrition_query_nutrients(question, expected_nutrients):
+    print(f"\nSTARTING: {question}")
+
     result = question_plan_chain.invoke({
         "question": question
     })
+
+    print(f"FINISHED: {question}")
 
     nutrition_task = next(
         task for task in result.tasks

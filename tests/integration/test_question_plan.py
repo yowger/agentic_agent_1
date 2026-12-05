@@ -6,30 +6,30 @@ from agentic_agent_1.chains.question_plan import question_plan_chain
 
 route_test_cases = [
     # Single retrieve task
-    # ("What are carbohydrates?", ["retrieve"]),
-    # ("What are the health benefits of eggs?", ["retrieve"]),
+    ("What are carbohydrates?", ["retrieve"]),
+    ("What are the health benefits of eggs?", ["retrieve"]),
 
-    # # Single nutrition API task
-    # ("How much protein is in two large eggs?", ["nutrition_api"]),
-    # ("How many calories are in 100g of chicken breast?", ["nutrition_api"]),
+    # Single nutrition API task
+    ("How much protein is in two large eggs?", ["nutrition_api"]),
+    ("How many calories are in 100g of chicken breast?", ["nutrition_api"]),
 
-    # # Multiple tasks
-    # (
-    #     "What are the health benefits of eggs and how much protein do they contain?",
-    #     ["retrieve", "nutrition_api"],
-    # ),
-    # (
-    #     "Is chicken breast healthy and how much protein does it contain?",
-    #     ["retrieve", "nutrition_api"],
-    # ),
-    # (
-    #     "How much protein is in two eggs and what are carbohydrates?",
-    #     ["nutrition_api", "retrieve"],
-    # ),
+    # Multiple tasks
+    (
+        "What are the health benefits of eggs and how much protein do they contain?",
+        ["retrieve", "nutrition_api"],
+    ),
+    (
+        "Is chicken breast healthy and how much protein does it contain?",
+        ["retrieve", "nutrition_api"],
+    ),
+    (
+        "How much protein is in two eggs and what are carbohydrates?",
+        ["nutrition_api", "retrieve"],
+    ),
 
-    # # Out of scope
-    # ("Who is Naruto?", ["out_of_scope"]),
-    # ("Explain machine learning.", ["out_of_scope"]),
+    # Out of scope
+    ("Who is Naruto?", ["out_of_scope"]),
+    ("Explain machine learning.", ["out_of_scope"]),
 
     # Mixed nutrition and unrelated questions
     (
