@@ -1,7 +1,6 @@
+import httpx
 
 from dotenv import load_dotenv
-import os
-import httpx
 
 load_dotenv()
 
@@ -26,13 +25,8 @@ class USDAClient:
         "sugar": 2000,
     }
 
-    def __init__(self):
-        self.api_key = os.getenv("FDC_API_KEY")
-
-        if not self.api_key:
-            raise ValueError(
-                "FDC_API_KEY is missing from environment variables."
-            )
+    def __init__(self, api_key: str):
+        self.api_key = api_key
 
     async def search_foods(self, query: str) -> list[dict]:
         """Search USDA FoodData Central for matching foods."""

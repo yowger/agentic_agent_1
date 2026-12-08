@@ -60,5 +60,5 @@ workflow.add_edge(OUT_OF_SCOPE, END)
 
 app = workflow.compile()
 
-app.get_graph().draw_mermaid_png(
-    output_file_path="nutrition_agentic_rag_graph_2.png")
+# app.get_graph().draw_mermaid_png(
+#     output_file_path="nutrition_agentic_rag_graph_2.png")

@@ -14,6 +14,8 @@ class Settings(BaseSettings):
 
     COLLECTION_NAME: str = "nutrition_knowledge"
 
+    FDC_API_KEY: str
+
     model_config = SettingsConfigDict(
         env_file=ENV_DIR,
         env_file_encoding="utf-8",
