@@ -57,8 +57,8 @@ async def grade_documents_node(state: AgentState) -> dict:
     for task, documents in zip(retrieved_tasks, relevant_documents):
         has_relevant_documents = bool(documents)
 
-        print(f"Question: {task['question']}")
-        print(f"Relevant documents: {len(documents)}")
+        # print(f"Question: {task['question']}")
+        # print(f"Relevant documents: {len(documents)}")
 
         graded_tasks.append({
             "question": task["question"],

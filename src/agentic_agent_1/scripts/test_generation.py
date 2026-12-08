@@ -1,3 +1,4 @@
+from collections import Counter
 import asyncio
 
 from rich import print
@@ -52,15 +53,18 @@ vectorstore = get_vectorstore()
 #         )
 #     )
 
+
 async def main():
     print("[bold yellow]Starting graph...[/bold yellow]")
 
+    counts = Counter()
     async for chunk in app.astream(
         {
             # "question": "How much protein is in two eggs and what is React?"
             # "question": "How much protein is in two eggs"
             # "question": "How much protein is in oats?"
-            "question": "How many protien are in 30grams of oats? and why is protien important?"
+            # "question": "How many protien are in 30grams of oats? and why is protien important? how much protien cheese have?"
+            "question": "Do shrimps have protien? is shrimp a good source of protien?"
         },
         context={
             "vectorstore": vectorstore
@@ -70,7 +74,12 @@ async def main():
         print("\n[bold cyan]--- NODE UPDATE ---[/bold cyan]")
         print(Pretty(chunk, expand_all=True))
 
+        for node in chunk:
+            counts[node] += 1
+            print(node)
+
     print("\n[bold green]Graph finished.[/bold green]")
+    print(counts)
 
 
 if __name__ == "__main__":

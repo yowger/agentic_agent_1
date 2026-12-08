@@ -14,26 +14,10 @@ def route_dispatch_node(state: AgentState) -> list[Send]:
     print("--- DISPATCH TASKS ---")
 
     tasks = state["tasks"]
-
-    relevant_tasks = [
-        task for task in tasks
-        if task.route in ("retrieve", "nutrition_api")
-    ]
-
-    if not relevant_tasks:
-        return [
-            Send(
-                OUT_OF_SCOPE,
-                {"question": state["question"],
-                 "tasks": tasks,
-                 },
-
-            )
-        ]
-
     sends: list[Send] = []
 
-    for task in relevant_tasks:
+    for task in tasks:
+
         if task.route == "retrieve":
             sends.append(
                 Send(
@@ -48,7 +32,6 @@ def route_dispatch_node(state: AgentState) -> list[Send]:
                 )
             )
 
-        
         elif task.route == "nutrition_api":
             if not task.nutrition_query:
                 raise ValueError(
@@ -69,5 +52,15 @@ def route_dispatch_node(state: AgentState) -> list[Send]:
                 )
             )
 
+    if not sends:
+        return [
+            Send(
+                OUT_OF_SCOPE,
+                {
+                    "question": state["question"],
+                    "tasks": tasks,
+                },
+            )
+        ]
 
     return sends

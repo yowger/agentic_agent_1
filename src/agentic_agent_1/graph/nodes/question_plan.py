@@ -5,7 +5,7 @@ from agentic_agent_1.chains.question_plan import question_plan_chain
 
 def question_plan_node(state: AgentState) -> AgentState:
     print("--- ROUTE QUERY NODE ---")
-    print(f"Question: {state['question']}")
+    # print(f"Question: {state['question']}")
     question = state["question"]
 
     result = question_plan_chain.invoke(

@@ -63,6 +63,11 @@ def generate_node(state: AgentState) -> dict:
                 f"Content: {doc.page_content}\n"
             )
 
+        if not (result.get("documents") or result.get("web_documents") or result.get("nutrition_data")):
+            context_parts.append("\n[No information was found for this question.]\n")
+
+        
+
     formatted_context = "".join(context_parts)
 
     has_context = any(

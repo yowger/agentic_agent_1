@@ -1,5 +1,4 @@
 from langgraph.graph import END, START, StateGraph
-from langgraph.graph.state import CompiledStateGraph
 
 from agentic_agent_1.graph.consts import AGGREGATE, QUESTION_PLAN, RETRIEVE, NUTRITION_API, GENERATE, GRADE_DOCUMENTS, WEB_SEARCH, OUT_OF_SCOPE
 from agentic_agent_1.graph.state import AgentState
@@ -12,8 +11,10 @@ from agentic_agent_1.graph.nodes.aggregate import aggregate_node
 from agentic_agent_1.graph.nodes.generate import generate_node
 from agentic_agent_1.graph.nodes.grade_documents import grade_documents_node
 from agentic_agent_1.graph.nodes.web_search import web_search_node
-from agentic_agent_1.graph.routers.route_after_grading import route_after_grading
 from agentic_agent_1.graph.nodes.out_of_scope import out_of_scope_node
+from agentic_agent_1.graph.routers.route_after_grading import route_after_grading
+from agentic_agent_1.graph.routers.route_after_aggregate import route_after_aggregate
+
 workflow = StateGraph(
     AgentState,
     context_schema=GraphContext
@@ -49,8 +50,13 @@ workflow.add_conditional_edges(
 )
 workflow.add_edge(WEB_SEARCH, AGGREGATE)
 workflow.add_edge(NUTRITION_API, AGGREGATE)
-workflow.add_edge(AGGREGATE, GENERATE)
+workflow.add_conditional_edges(
+    AGGREGATE,
+    route_after_aggregate,
+    [GENERATE, END],
+)
 workflow.add_edge(GENERATE, END)
+workflow.add_edge(OUT_OF_SCOPE, END)
 
 app = workflow.compile()
 
