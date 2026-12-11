@@ -1,6 +1,6 @@
-
 import logging
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.responses import StreamingResponse
 from langchain_chroma import Chroma
 
 from agentic_agent_1.api.schemas.chat import (
@@ -60,3 +60,34 @@ async def chat(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="An unexpected error occurred. Please try again.",
         )
+
+
+@router.post("/stream")
+async def chat_stream(
+    payload: ChatRequest,
+    vectorstore: Chroma = Depends(get_vectorstore),
+):
+    async def generate():
+        try:
+            async for message_chunk, metadata in app.astream(
+                {"question": payload.question},
+                context=GraphContext(
+                    vectorstore=vectorstore,
+                ),
+                stream_mode="messages",
+            ):
+                if metadata.get("langgraph_node") != "generate":
+                    continue
+
+                content = message_chunk.content
+
+                if isinstance(content, str) and content:
+                    yield content
+
+        except Exception:
+            logger.exception("Unexpected error during streaming")
+
+    return StreamingResponse(
+        generate(),
+        media_type="text/plain",
+    )

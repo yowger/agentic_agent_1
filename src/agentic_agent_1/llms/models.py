@@ -18,6 +18,7 @@ generate_llm = ChatOpenAI(
     temperature=0,
     timeout=60,
     max_retries=2,
+    streaming=True,
 )
 
 grader_llm = ChatOpenAI(

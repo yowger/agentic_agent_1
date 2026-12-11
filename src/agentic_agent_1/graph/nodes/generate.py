@@ -3,7 +3,7 @@ from agentic_agent_1.graph.state import AgentState
 from agentic_agent_1.chains.generate import generation_chain
 
 
-def generate_node(state: AgentState) -> dict:
+async def generate_node(state: AgentState) -> dict:
     print("--- GENERATE NODE ---")
 
     question = state["question"]
@@ -64,9 +64,8 @@ def generate_node(state: AgentState) -> dict:
             )
 
         if not (result.get("documents") or result.get("web_documents") or result.get("nutrition_data")):
-            context_parts.append("\n[No information was found for this question.]\n")
-
-        
+            context_parts.append(
+                "\n[No information was found for this question.]\n")
 
     formatted_context = "".join(context_parts)
 
@@ -85,10 +84,16 @@ def generate_node(state: AgentState) -> dict:
             )
         }
 
-    response = generation_chain.invoke({
+    generation_parts = []
+
+    async for chunk in generation_chain.astream({
         "question": question,
         "context": formatted_context,
         "unsupported_requests": unsupported_requests,
-    })
+    }):
+        if isinstance(chunk.content, str):
+            generation_parts.append(chunk.content)
 
-    return {"generation": response.content}
+    generation = "".join(generation_parts)
+
+    return {"generation": generation}
