@@ -1,4 +1,6 @@
+import json
 import logging
+from uuid import uuid4
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import StreamingResponse
 from langchain_chroma import Chroma
@@ -68,7 +70,26 @@ async def chat_stream(
     vectorstore: Chroma = Depends(get_vectorstore),
 ):
     async def generate():
+        message_id = f"msg_{uuid4().hex}"
+        text_id = f"text_{uuid4().hex}"
+
+        def format_event(data: dict | str) -> str:
+            if isinstance(data, str):
+                return f"data: {data}\n\n"
+
+            return f"data: {json.dumps(data)}\n\n"
+
         try:
+            yield format_event({
+                "type": "start",
+                "messageId": message_id,
+            })
+
+            yield format_event({
+                "type": "text-start",
+                "id": text_id,
+            })
+
             async for message_chunk, metadata in app.astream(
                 {"question": payload.question},
                 context=GraphContext(
@@ -82,12 +103,38 @@ async def chat_stream(
                 content = message_chunk.content
 
                 if isinstance(content, str) and content:
-                    yield content
+                    yield format_event({
+                        "type": "text-delta",
+                        "id": text_id,
+                        "delta": content,
+                    })
+
+            yield format_event({
+                "type": "text-end",
+                "id": text_id,
+            })
+
+            yield format_event({
+                "type": "finish",
+            })
+
+            yield format_event("[DONE]")
 
         except Exception:
             logger.exception("Unexpected error during streaming")
 
+            yield format_event({
+                "type": "error",
+                "errorText": "An unexpected error occurred.",
+            })
+
     return StreamingResponse(
         generate(),
-        media_type="text/plain",
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+            "x-vercel-ai-ui-message-stream": "v1",
+        },
     )
