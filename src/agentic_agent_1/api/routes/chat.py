@@ -90,24 +90,36 @@ async def chat_stream(
                 "id": text_id,
             })
 
-            async for message_chunk, metadata in app.astream(
+            async for stream_mode, chunk in app.astream(
                 {"question": payload.question},
                 context=GraphContext(
                     vectorstore=vectorstore,
                 ),
-                stream_mode="messages",
+                stream_mode=["messages", "custom"],
             ):
-                if metadata.get("langgraph_node") != "generate":
-                    continue
-
-                content = message_chunk.content
-
-                if isinstance(content, str) and content:
+                # Custom events: node activity
+                if stream_mode == "custom":
                     yield format_event({
-                        "type": "text-delta",
-                        "id": text_id,
-                        "delta": content,
+                        "type": "data-status",
+                        "data": chunk,
+                        "transient": True,
                     })
+
+                # Message events: generated answer
+                elif stream_mode == "messages":
+                    message_chunk, metadata = chunk
+
+                    if metadata.get("langgraph_node") != "generate":
+                        continue
+
+                    content = message_chunk.content
+
+                    if isinstance(content, str) and content:
+                        yield format_event({
+                            "type": "text-delta",
+                            "id": text_id,
+                            "delta": content,
+                        })
 
             yield format_event({
                 "type": "text-end",

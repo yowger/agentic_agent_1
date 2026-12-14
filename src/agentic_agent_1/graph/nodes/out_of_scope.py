@@ -1,9 +1,11 @@
 from agentic_agent_1.graph.state import AgentState
 from agentic_agent_1.chains.generate import generation_chain
+from agentic_agent_1.graph.utils.stream import emit_status
 
 
 def out_of_scope_node(state: AgentState) -> dict:
     print("--- OUT OF SCOPE NODE ---")
+    emit_status("The requested question is not supported.")
 
     question = state["question"]
     tasks = state.get("tasks", [])

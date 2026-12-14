@@ -3,12 +3,15 @@ from ddgs.exceptions import DDGSException
 from langchain_core.documents import Document
 
 from agentic_agent_1.graph.state import AgentState
+from agentic_agent_1.graph.utils.stream import emit_status
 
 
 def web_search_node(state: AgentState) -> dict:
     print("--- WEB SEARCH NODE ---")
     # print("State keys:", state.keys())
     # print("Task question:", state.get("task_question"))
+
+    emit_status("Searching the web for relevant information")
 
     question = state["task_question"]
     documents = []

@@ -1,9 +1,12 @@
 from agentic_agent_1.graph.state import AgentState
 from agentic_agent_1.chains.retrieval_grader import retrieval_grader
+from agentic_agent_1.graph.utils.stream import emit_status
 
 
 async def grade_documents_node(state: AgentState) -> dict:
     print("--- GRADE DOCUMENTS NODE ---")
+
+    emit_status("Grading retrieved documents")
 
     retrieved_tasks = state.get("retrieved_tasks", [])
 

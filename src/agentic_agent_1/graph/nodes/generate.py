@@ -1,10 +1,11 @@
-
 from agentic_agent_1.graph.state import AgentState
 from agentic_agent_1.chains.generate import generation_chain
+from agentic_agent_1.graph.utils.stream import emit_status
 
 
 async def generate_node(state: AgentState) -> dict:
     print("--- GENERATE NODE ---")
+    emit_status("Generating response")
 
     question = state["question"]
     tasks = state.get("tasks", [])
