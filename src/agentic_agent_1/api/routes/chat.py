@@ -97,13 +97,22 @@ async def chat_stream(
                 ),
                 stream_mode=["messages", "custom"],
             ):
-                # Custom events: node activity
+                # Custom events: node activity and sources
                 if stream_mode == "custom":
-                    yield format_event({
-                        "type": "data-status",
-                        "data": chunk,
-                        "transient": True,
-                    })
+                    event_type = chunk.get("type")
+
+                    if event_type == "status":
+                        yield format_event({
+                            "type": "data-status",
+                            "data": chunk,
+                            "transient": True,
+                        })
+
+                    elif event_type == "sources":
+                        yield format_event({
+                            "type": "data-sources",
+                            "data": chunk.get("sources", []),
+                        })
 
                 # Message events: generated answer
                 elif stream_mode == "messages":
