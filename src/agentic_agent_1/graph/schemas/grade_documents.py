@@ -1,4 +1,4 @@
-from typing import List, Literal, TypedDict
+from typing import Literal
 from pydantic import BaseModel, Field
 
 
@@ -8,4 +8,3 @@ class GradeDocuments(BaseModel):
     binary_score: Literal["yes", "no"] = Field(
         description="Documents are relevant to the question, 'yes' or 'no'"
     )
-

@@ -2,7 +2,7 @@ from pydantic import BaseModel, Field
 
 from agentic_agent_1.graph.schemas.metadata_filter import MetadataFilter
 from agentic_agent_1.graph.schemas.nutrition_query import NutritionQuery
-from agentic_agent_1.graph.schemas.route import Route
+from agentic_agent_1.graph.types.route import Route
 
 
 class QuestionTask(BaseModel):

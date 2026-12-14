@@ -1,5 +1,5 @@
 from operator import add
-from typing import Annotated, TypedDict, NotRequired
+from typing import Annotated, TypedDict, NotRequired, Literal
 from langchain_core.documents import Document
 
 
@@ -28,6 +28,15 @@ class GradedTask(TypedDict):
     has_relevant_documents: bool
 
 
+class Source(TypedDict):
+    id: str
+    type: Literal["document", "web", "nutrition_database"]
+    title: str
+    publisher: str
+    url: str | None
+    page: int | None
+
+
 class AgentState(TypedDict):
     question: str
     tasks: NotRequired[list[QuestionTask]]
@@ -36,3 +45,4 @@ class AgentState(TypedDict):
     graded_tasks: Annotated[list[GradedTask], add]
     aggregated_context: NotRequired[AggregatedContext]
     generation: NotRequired[str]
+    sources: NotRequired[list[Source]]
