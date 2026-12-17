@@ -1,7 +1,8 @@
 from operator import add
 from typing import Annotated, TypedDict, NotRequired, Literal
 from langchain_core.documents import Document
-
+from langchain_core.messages import BaseMessage
+from langgraph.graph.message import add_messages
 
 from agentic_agent_1.graph.schemas.question_plan import QuestionTask
 
@@ -39,6 +40,10 @@ class Source(TypedDict):
 
 class AgentState(TypedDict):
     question: str
+    conversation_history: Annotated[
+        list[BaseMessage],
+        add_messages
+    ]
     tasks: NotRequired[list[QuestionTask]]
     retrieved_tasks: Annotated[list[RetrievedTask], add]
     task_results: Annotated[list[TaskResult], add]

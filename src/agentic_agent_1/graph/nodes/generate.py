@@ -1,3 +1,5 @@
+from langchain_core.messages import AIMessage
+
 from agentic_agent_1.graph.state import AgentState
 from agentic_agent_1.chains.generate import generation_chain
 from agentic_agent_1.graph.utils.stream import emit_status
@@ -78,11 +80,16 @@ async def generate_node(state: AgentState) -> dict:
     )
 
     if not has_context and not unsupported_requests:
+        generation = (
+            "I couldn't find enough reliable information "
+            "to answer your question."
+        )
+
         return {
-            "generation": (
-                "I couldn't find enough reliable information "
-                "to answer your question."
-            )
+            "generation": generation,
+            "conversation_history": [
+                AIMessage(content=generation)
+            ],
         }
 
     generation_parts = []
@@ -97,4 +104,9 @@ async def generate_node(state: AgentState) -> dict:
 
     generation = "".join(generation_parts)
 
-    return {"generation": generation}
+    return {
+        "generation": generation,
+        "conversation_history": [
+            AIMessage(content=generation)
+        ],
+    }

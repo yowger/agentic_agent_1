@@ -1,3 +1,5 @@
+from langchain_core.messages import AIMessage
+
 from agentic_agent_1.graph.state import AgentState
 from agentic_agent_1.chains.generate import generation_chain
 from agentic_agent_1.graph.utils.stream import emit_status
@@ -36,4 +38,9 @@ async def out_of_scope_node(state: AgentState) -> dict:
 
     print(generation)
 
-    return {"generation": generation}
+    return {
+        "generation": generation,
+        "conversation_history": [
+            AIMessage(content=generation)
+        ],
+    }

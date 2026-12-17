@@ -28,19 +28,16 @@ Analyze the conversation history and current message to output a structured Ques
 question_plan_prompt = ChatPromptTemplate.from_messages(
     [
         ("system", system_prompt),
-        # (
-        #     "human",
-        #     """
-        #     Conversation history:
-        #     {conversation_history}
-
-        #     Current question:
-        #     {question}
-        #     """
-        # ),
         (
-            "human", "{question}"
-        )
+            "human",
+            """
+            Conversation history:
+            {conversation_history}
+
+            Current question:
+            {question}
+            """
+        ),
     ]
 )
 

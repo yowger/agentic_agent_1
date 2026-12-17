@@ -4,6 +4,7 @@ from uuid import uuid4
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import StreamingResponse
 from langchain_chroma import Chroma
+from langchain_core.messages import HumanMessage
 
 from agentic_agent_1.api.schemas.chat import (
     ChatRequest,
@@ -12,6 +13,7 @@ from agentic_agent_1.api.schemas.chat import (
 from agentic_agent_1.graph.context import GraphContext
 from agentic_agent_1.api.depends import get_vectorstore
 from agentic_agent_1.graph.graph import app
+
 
 
 logger = logging.getLogger(__name__)
@@ -90,8 +92,20 @@ async def chat_stream(
                 "id": text_id,
             })
 
+            config = {
+                "configurable": {
+                    "thread_id": str(payload.conversation_id)
+                }
+            }
+
             async for stream_mode, chunk in app.astream(
-                {"question": payload.question},
+                    {
+                        "question": payload.question,
+                        "conversation_history": [
+                            HumanMessage(content=payload.question)
+                        ],
+                    },
+                config=config,
                 context=GraphContext(
                     vectorstore=vectorstore,
                 ),

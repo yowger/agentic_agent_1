@@ -1,4 +1,5 @@
 from langgraph.graph import END, START, StateGraph
+from langgraph.checkpoint.memory import InMemorySaver
 
 from agentic_agent_1.graph.consts import AGGREGATE, QUESTION_PLAN, RETRIEVE, NUTRITION_API, GENERATE, GRADE_DOCUMENTS, WEB_SEARCH, OUT_OF_SCOPE
 from agentic_agent_1.graph.state import AgentState
@@ -58,7 +59,12 @@ workflow.add_conditional_edges(
 workflow.add_edge(GENERATE, END)
 workflow.add_edge(OUT_OF_SCOPE, END)
 
-app = workflow.compile()
+
+checkpointer = InMemorySaver()
+
+app = workflow.compile(
+    checkpointer=checkpointer
+)
 
 # app.get_graph().draw_mermaid_png(
 #     output_file_path="nutrition_agentic_rag_graph_2.png")
