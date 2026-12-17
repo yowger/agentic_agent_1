@@ -118,7 +118,7 @@ async def chat_stream(
                 elif stream_mode == "messages":
                     message_chunk, metadata = chunk
 
-                    if metadata.get("langgraph_node") != "generate":
+                    if metadata.get("langgraph_node") not in {"generate", "out_of_scope"}:
                         continue
 
                     content = message_chunk.content

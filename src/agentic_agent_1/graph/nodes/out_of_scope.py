@@ -3,32 +3,37 @@ from agentic_agent_1.chains.generate import generation_chain
 from agentic_agent_1.graph.utils.stream import emit_status
 
 
-def out_of_scope_node(state: AgentState) -> dict:
+async def out_of_scope_node(state: AgentState) -> dict:
     print("--- OUT OF SCOPE NODE ---")
-    emit_status("The requested question is not supported.")
+
+    emit_status("Checking question scope")
 
     question = state["question"]
     tasks = state.get("tasks", [])
 
-    context = state.get("aggregated_context", {})
-    task_results = context.get("task_results", [])
-
-    print(f"Number of task results: {len(task_results)}")
-
     unsupported_tasks = [
         task for task in tasks
-        if task.route == "unsupported"
+        if task.route in ("unsupported", "out_of_scope")
     ]
 
     unsupported_requests = [
         task.unsupported_reason
-        or f"The requested capability for '{task.question}' is not currently supported."
+        or f"The question '{task.question}' is outside the supported nutrition scope."
         for task in unsupported_tasks
     ]
 
-    response = generation_chain.invoke({
-        "question": question,
-        "unsupported_requests": unsupported_requests,
-    })
+    generation_parts = []
 
-    return {"generation": response.content}
+    async for chunk in generation_chain.astream({
+        "question": question,
+        "context": "",
+        "unsupported_requests": unsupported_requests,
+    }):
+        if isinstance(chunk.content, str) and chunk.content:
+            generation_parts.append(chunk.content)
+
+    generation = "".join(generation_parts)
+
+    print(generation)
+
+    return {"generation": generation}

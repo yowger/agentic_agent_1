@@ -97,4 +97,6 @@ async def generate_node(state: AgentState) -> dict:
 
     generation = "".join(generation_parts)
 
+    print(generation)
+
     return {"generation": generation}

@@ -1,11 +1,11 @@
 import pytest
 
-from agentic_agent_1.services.usda.client import USDAClient
+from agentic_agent_1.services.usda.instance import get_usda_client
 
 
 @pytest.mark.asyncio
 async def test_search_foods():
-    client = USDAClient()
+    client = get_usda_client()
 
     foods = await client.search_foods("egg")
 
@@ -16,7 +16,7 @@ async def test_search_foods():
 
 @pytest.mark.asyncio
 async def test_get_food_nutrients_single():
-    client = USDAClient()
+    client = get_usda_client()
 
     result = await client.get_food_nutrients(
         query="egg",
@@ -31,7 +31,7 @@ async def test_get_food_nutrients_single():
 
 @pytest.mark.asyncio
 async def test_get_food_nutrients_multiple():
-    client = USDAClient()
+    client = get_usda_client()
 
     result = await client.get_food_nutrients(
         query="egg",
@@ -49,7 +49,7 @@ async def test_get_food_nutrients_multiple():
 
 @pytest.mark.asyncio
 async def test_get_food_nutrients_missing():
-    client = USDAClient()
+    client = get_usda_client()
 
     result = await client.get_food_nutrients(
         query="egg",
@@ -62,7 +62,7 @@ async def test_get_food_nutrients_missing():
 
 @pytest.mark.asyncio
 async def test_food_not_found():
-    client = USDAClient()
+    client = get_usda_client()
 
     result = await client.get_food_nutrients(
         query="nonexistentfoodxyz123",
